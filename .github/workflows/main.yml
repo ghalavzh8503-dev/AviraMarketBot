@@ -2,8 +2,6 @@ name: AviraMarket Bot
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: 
 
 jobs:
   run-bot:
