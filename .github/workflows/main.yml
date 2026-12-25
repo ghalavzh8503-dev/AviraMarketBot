@@ -26,6 +26,6 @@ jobs:
           python bot.py
         env:
         
-          RUBIKA_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN }}
+          RUBIKA_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN}}
       
 
