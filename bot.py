@@ -46,6 +46,9 @@ def main():
 
     for update in updates:
 
+        if update.get("type") != "NewMessage":
+            continue
+
         message = update.get("new_message", {})
 
         chat_id = update.get("chat_id") or message.get("chat_id")
