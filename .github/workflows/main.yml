@@ -6,24 +6,20 @@ on:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
 
-      - name: راه‌اندازی پایتون
+      - name: نصب پایتون
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: نصب کتابخانه‌ها
-        run: |
-          pip install requests
+        run: pip install requests
 
       - name: اجرای ربات
-        run: |
-          python bot.py
+        run: python bot.py
         env:
-        
-          RUBIKA_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN}}
-      
-
+          RUBIKA_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN }}
