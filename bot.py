@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 
 TOKEN = os.environ.get("RUBIKA_TOKEN")
@@ -19,74 +20,92 @@ def send_message(chat_id, text):
         timeout=30
     )
 
-    print("نتیجه ارسال پیام:", response.text)
+    print("نتیجه ارسال:", response.text)
 
 
 def main():
 
-    print("ربات آویرا مارکت شروع به کار کرد.")
+    print("ربات آویرا مارکت فعال شد.")
 
-    response = requests.post(
-        f"{BASE_URL}/getUpdates",
-        json={"limit": 20},
-        timeout=30
-    )
+    offset_id = None
+    start_time = time.time()
 
-    result = response.json()
+    while time.time() - start_time < 300:
 
-    print("نتیجه دریافت پیام:", result)
+        payload = {"limit": 100}
 
-    if result.get("status") != "OK":
-        raise RuntimeError(f"خطا در دریافت پیام: {result}")
+        if offset_id:
+            payload["offset_id"] = offset_id
 
-    data = result.get("data", {})
-    updates = data.get("updates", [])
+        response = requests.post(
+            f"{BASE_URL}/getUpdates",
+            json=payload,
+            timeout=30
+        )
 
-    print("تعداد پیام‌های دریافت‌شده:", len(updates))
+        result = response.json()
 
-    for update in updates:
+        print("نتیجه دریافت:", result)
 
-        if update.get("type") != "NewMessage":
+        if result.get("status") != "OK":
+            print("خطا در دریافت پیام")
+            time.sleep(3)
             continue
 
-        message = update.get("new_message", {})
+        data = result.get("data", {})
 
-        chat_id = update.get("chat_id") or message.get("chat_id")
-        text = message.get("text", "").strip()
+        offset_id = data.get("next_offset_id", offset_id)
 
-        if not chat_id:
-            continue
+        updates = data.get("updates", [])
 
-        if text == "/start":
+        for update in updates:
 
-            send_message(
-                chat_id,
-                "🌿 به آویرا مارکت خوش آمدید!\n\n"
-                "سلامتی، زیبایی و سبک زندگی سالم با انتخاب آگاهانه.\n\n"
-                "۱. معرفی محصولات\n"
-                "۲. مشاوره سلامتی\n"
-                "۳. آموزش طب سنتی\n"
-                "۴. همکاری و کسب درآمد\n\n"
-                "برای ارتباط با مشاور، پیام خود را ارسال کنید.\n"
-                "مشاور: خانم گلاویژ ملا امینی"
-            )
+            if update.get("type") != "NewMessage":
+                continue
 
-        elif text in ["سلام", "سلام وقت بخیر"]:
+            message = update.get("new_message", {})
 
-            send_message(
-                chat_id,
-                "🌹 سلام و خوش آمدید. چطور می‌توانیم راهنمای شما باشیم؟"
-            )
+            chat_id = update.get("chat_id")
+            text = message.get("text", "").strip()
 
-        else:
+            if not chat_id or not text:
+                continue
 
-            send_message(
-                chat_id,
-                "پیام شما دریافت شد. 🌷\n"
-                "به‌زودی برای راهنمایی بیشتر پاسخ‌گو خواهیم بود."
-            )
+            print("پیام جدید:", text)
 
-    print("اجرای آزمایشی ربات به پایان رسید.")
+            if text == "/start":
+
+                send_message(
+                    chat_id,
+                    "🌿 به آویرا مارکت خوش آمدید!\n\n"
+                    "سلامتی، زیبایی و سبک زندگی سالم.\n\n"
+                    "۱. معرفی محصولات\n"
+                    "۲. مشاوره سلامتی\n"
+                    "۳. آموزش طب سنتی\n"
+                    "۴. همکاری و کسب درآمد\n\n"
+                    "برای راهنمایی بیشتر پیام خود را ارسال کنید.\n\n"
+                    "مشاور: خانم گلاویژ ملا امینی"
+                )
+
+            elif text in ["سلام", "سلام وقت بخیر"]:
+
+                send_message(
+                    chat_id,
+                    "🌹 سلام و خوش آمدید.\n"
+                    "چطور می‌توانیم راهنمای شما باشیم؟"
+                )
+
+            else:
+
+                send_message(
+                    chat_id,
+                    "پیام شما دریافت شد. 🌷\n"
+                    "به‌زودی برای راهنمایی بیشتر پاسخ‌گو خواهیم بود."
+                )
+
+        time.sleep(3)
+
+    print("پایان دوره آزمایشی ربات.")
 
 
 if __name__ == "__main__":
