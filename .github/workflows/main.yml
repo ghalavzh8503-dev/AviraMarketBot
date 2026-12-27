@@ -1,10 +1,12 @@
 name: AviraMarket Bot
 
-on: workflow_dispatch:
+on: 
+ workflow_dispatch:
 
-jobs: run-bot:runs-on: ubuntu-latest
+jobs: 
+   run-bot:runs-on: ubuntu-latest
 
-steps:
+ steps:
   - name: دریافت کد
     uses: actions/checkout@v5
 
