@@ -1,25 +1,25 @@
 name: AviraMarket Bot
 
 on:
-  workflow_dispatch:
+workflow_dispatch:
 
 jobs:
-  run-bot:
-    runs-on: ubuntu-latest
+run-bot:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: دریافت کد
-        uses: actions/checkout@v6
+steps:
+  - name: دریافت کد
+    uses: actions/checkout@v5
 
-      - name: نصب پایتون
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
+  - name: نصب پایتون
+    uses: actions/setup-python@v6
+    with:
+      python-version: '3.11'
 
-      - name: نصب کتابخانه‌ها
-        run: pip install requests
+  - name: نصب کتابخانه‌ها
+    run: pip install requests
 
-      - name: اجرای ربات
-        run: python bot.py
-        env:
-          RUBIKA_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN }}
+  - name: اجرای ربات
+    run: python bot.py
+    env:
+      RUBIKA_TOKEN: ${{ secrets.RUBIKA_BOT_TOKEN }}
